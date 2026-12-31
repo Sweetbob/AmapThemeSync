@@ -202,7 +202,7 @@ class MainActivity : Activity() {
         val isNight = night
         val granted = hasUsageAccess()
         val enabled = prefs.getBoolean("enabled", false)
-        themeValue.text = "当前系统主题：\${if (isNight) "深色模式" else "浅色模式"}"
+        themeValue.text = "当前系统主题：${if (isNight) "深色模式" else "浅色模式"}"
         statusTitle.text = if (granted && enabled) "同步已就绪" else "等待设置"
         statusSubtitle.text = if (granted && enabled) "自动同步已开启" else "完成权限设置后即可自动同步"
         permissionValue.text = if (granted) "已授权" else "未授权"
