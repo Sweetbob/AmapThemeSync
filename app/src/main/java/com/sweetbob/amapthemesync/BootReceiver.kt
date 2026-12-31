@@ -63,7 +63,7 @@ class BootReceiver : BroadcastReceiver() {
                 try {
                     val command = Intent("com.leapmotor.speech.tocarcontrol").apply {
                         putExtra("type", "PEDESTRIANS_ALERT")
-                        putExtra("state", "0")
+                        putExtra("state", 0)
                     }
                     record("行人提示音广播调用已发起；不代表车辆已执行")
                     context.sendBroadcast(command)
