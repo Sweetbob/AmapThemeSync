@@ -2,5 +2,12 @@
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
 <application android:allowBackup="false" android:label="高德日夜模式同步" android:theme="@style/AppTheme">
 <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
-<service android:name=".SyncService" android:exported="false"/><receiver android:name=".BootReceiver" android:enabled="true" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+<service android:name=".SyncService" android:exported="false"/>
+<receiver android:name=".BootReceiver" android:enabled="true" android:exported="false">
+<intent-filter>
+<action android:name="android.intent.action.BOOT_COMPLETED"/>
+<action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+<action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+</intent-filter>
+</receiver>
 </application></manifest>
