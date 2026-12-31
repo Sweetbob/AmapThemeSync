@@ -52,7 +52,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::root.isInitialized) refreshStatus()
+        if (::root.isInitialized) {
+            // The user may have just granted Usage Access in Android settings.
+            // Start the service automatically when returning to the app.
+            if (prefs.getBoolean("enabled", false) && hasUsageAccess()) startSync()
+            refreshStatus()
+        }
     }
 
     private fun buildUi() {
@@ -167,30 +172,6 @@ class MainActivity : Activity() {
         settingsCard.addView(permissionRow)
         root.addView(settingsCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
 
-        val startButton = TextView(this).apply {
-            text = "▶    检查权限并启动"
-            textSize = 17f
-            gravity = Gravity.CENTER
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.rgb(14, 42, 79))
-            background = rounded(Color.rgb(137, 184, 255), 32)
-            setPadding(dp(16), dp(17), dp(16), dp(17))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener {
-                if (hasUsageAccess()) {
-                    if (prefs.getBoolean("enabled", false)) startSync()
-                    Toast.makeText(this@MainActivity, "权限已授予", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this@MainActivity, "尚未授予使用情况访问权限", Toast.LENGTH_LONG).show()
-                    openUsageSettings()
-                }
-                refreshStatus()
-            }
-        }
-
-        root.addView(startButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
-
         // Separator between independent toolkit modules.
         root.addView(View(this).apply {
             setBackgroundColor(color(Color.rgb(205, 213, 225), Color.rgb(65, 76, 95)))
@@ -242,8 +223,16 @@ class MainActivity : Activity() {
         val granted = hasUsageAccess()
         val enabled = prefs.getBoolean("enabled", false)
         themeValue.text = "当前系统主题：${if (isNight) "深色模式" else "浅色模式"}"
-        statusTitle.text = if (granted && enabled) "同步已就绪" else "等待设置"
-        statusSubtitle.text = if (granted && enabled) "自动同步已开启" else "完成权限设置后即可自动同步"
+        statusTitle.text = when {
+            !granted -> "等待授权"
+            enabled -> "同步已就绪"
+            else -> "自动同步已关闭"
+        }
+        statusSubtitle.text = when {
+            !granted -> "点击下方权限设置，授权后即可自动运行"
+            enabled -> "已获得权限，开机自动运行并同步高德主题"
+            else -> "打开上方开关即可启用开机自动同步"
+        }
         permissionValue.text = if (granted) "已授权" else "未授权"
         permissionValue.background = rounded(if (granted) Color.rgb(45, 145, 105) else Color.rgb(173, 76, 82), 24)
         if (::autoSwitch.isInitialized && autoSwitch.isChecked != enabled) autoSwitch.isChecked = enabled
