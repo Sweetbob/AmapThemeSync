@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     private lateinit var statusSubtitle: TextView
     private lateinit var permissionValue: TextView
     private lateinit var autoSwitch: Switch
+    private lateinit var pedestrianSwitch: Switch
     private lateinit var root: LinearLayout
     private val prefs by lazy { getSharedPreferences("settings", Context.MODE_PRIVATE) }
     private val night: Boolean get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -83,8 +84,8 @@ class MainActivity : Activity() {
         }
         header.addView(logo)
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, 0, 0) }
-        heading.addView(label("高德日夜模式同步", 25f, primary, true))
-        heading.addView(label("让高德地图跟随系统浅色 / 深色模式", 13f, secondary))
+        heading.addView(label("小林工具箱", 25f, primary, true))
+        heading.addView(label("零跑车机实用工具集", 13f, secondary))
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header)
 
@@ -187,7 +188,45 @@ class MainActivity : Activity() {
                 refreshStatus()
             }
         }
+
         root.addView(startButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
+
+        // Separator between independent toolkit modules.
+        root.addView(View(this).apply {
+            setBackgroundColor(color(Color.rgb(205, 213, 225), Color.rgb(65, 76, 95)))
+        }, LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(28); bottomMargin = dp(24) })
+
+        val pedestrianCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            background = rounded(card, 20)
+        }
+        pedestrianCard.addView(label("行人提示音", 20f, primary, true))
+        pedestrianCard.addView(label("车辆启动后按设置执行提示音控制", 13f, secondary).apply {
+            setPadding(0, dp(5), 0, dp(14))
+        })
+        val pedestrianRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val pedestrianText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        pedestrianText.addView(label("开机后自动关闭", 16f, primary, true))
+        pedestrianText.addView(label("开机等待 15 秒后发送控制指令", 12f, secondary))
+        pedestrianRow.addView(pedestrianText, LinearLayout.LayoutParams(0, -2, 1f))
+        pedestrianSwitch = Switch(this).apply {
+            text = ""
+            isChecked = prefs.getBoolean("pedestrians_enabled", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("pedestrians_enabled", checked).apply()
+                Toast.makeText(this@MainActivity,
+                    if (checked) "已启用：下次开机等待 15 秒执行" else "已关闭：不再发送控制指令",
+                    Toast.LENGTH_LONG).show()
+            }
+        }
+        pedestrianRow.addView(pedestrianSwitch)
+        pedestrianCard.addView(pedestrianRow)
+        root.addView(pedestrianCard)
+
     }
 
     private fun hasUsageAccess(): Boolean {
