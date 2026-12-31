@@ -11,10 +11,10 @@ class BootReceiver:BroadcastReceiver(){
   val action=intent.action
   if(action!=Intent.ACTION_BOOT_COMPLETED&&action!="android.intent.action.QUICKBOOT_POWERON"&&action!="com.htc.intent.action.QUICKBOOT_POWERON")return
   val prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE)
-  if(!prefs.getBoolean("enabled",false))return
+  val amapEnabled=prefs.getBoolean("enabled",false)\n  val pedestriansEnabled=prefs.getBoolean("pedestrians_enabled",false)\n  if(!amapEnabled&&!pedestriansEnabled)return
   val ops=context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
   val allowed=ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,android.os.Process.myUid(),context.packageName)==AppOpsManager.MODE_ALLOWED
-  if(!allowed)return
+  if(amapEnabled&&!allowed)return
   // Some head units deliver BOOT_COMPLETED before their launcher/navigation stack is ready.
   // Delay startup slightly so UsageStats has time to record the foreground app.
   Handler(Looper.getMainLooper()).postDelayed({
