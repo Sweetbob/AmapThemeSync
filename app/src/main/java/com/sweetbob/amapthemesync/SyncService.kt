@@ -24,12 +24,21 @@ class SyncService:Service(){
     if(event.eventType==UsageEvents.Event.MOVE_TO_FOREGROUND&&event.timeStamp>=latest){latest=event.timeStamp;foreground=event.packageName}
     else if(event.eventType==UsageEvents.Event.MOVE_TO_BACKGROUND&&event.packageName==foreground&&event.timeStamp>=latest){latest=event.timeStamp;foreground=null}
    }
-   val isAmap=foreground==AMAP_PACKAGE;val night=(resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;val mode=if(night)1 else 0
+   val isAmap=foreground==AMAP_PACKAGE
+   val night=(resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES
+   // AmapAuto protocol: 0=automatic, 1=day, 2=night.
+   val mode=if(night)2 else 1
    if(isAmap&&(!wasAmapForeground||mode!=lastMode||SystemClock.elapsedRealtime()-lastSentAt>60000)){
     Thread.sleep(1200)
-    val intent=Intent(ACTION_AMAP_THEME).apply{setClassName(AMAP_PACKAGE,AMAP_RECEIVER);putExtra("KEY_TYPE",10048);putExtra("EXTRA_DAY_NIGHT_MODE",mode)}
+    // Follow the AmapAuto standard broadcast protocol (PDF, section 1.5.6).
+    // Keep the broadcast implicit and include stopped packages as in the protocol sample.
+    val intent=Intent(ACTION_AMAP_THEME).apply{
+     putExtra("KEY_TYPE",10048)
+     putExtra("EXTRA_DAY_NIGHT_MODE",mode)
+     addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+    }
     sendBroadcast(intent);lastMode=mode;lastSentAt=SystemClock.elapsedRealtime()
-    updateNotification("已向高德发送"+if(night)"深色" else "浅色"+"模式")
+    updateNotification("已向高德发送"+if(night)"深色模式" else "浅色模式")
    }else{updateNotification(if(isAmap)"高德正在前台" else "等待高德地图进入前台")}
    wasAmapForeground=isAmap
   }catch(_:Exception){updateNotification("同步运行中，请检查使用情况访问权限")}
@@ -39,5 +48,5 @@ class SyncService:Service(){
  private fun updateNotification(message:String){getSystemService(NotificationManager::class.java).notify(11,notification(message))}
  override fun onDestroy(){executor.shutdownNow();super.onDestroy()}
  override fun onBind(intent:Intent?):IBinder?=null
- companion object{private const val AMAP_PACKAGE="com.autonavi.amapauto";private const val AMAP_RECEIVER="com.autonavi.amapauto.adapter.internal.AmapAutoBroadcastReceiver";private const val ACTION_AMAP_THEME="AUTONAVI_STANDARD_BROADCAST_RECV"}
+ companion object{private const val AMAP_PACKAGE="com.autonavi.amapauto";private const val ACTION_AMAP_THEME="AUTONAVI_STANDARD_BROADCAST_RECV"}
 }
